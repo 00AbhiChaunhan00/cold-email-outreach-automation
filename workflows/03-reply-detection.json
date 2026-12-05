@@ -1,0 +1,766 @@
+{
+  "name": "Cold Email ( Reply detection)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        -464
+      ],
+      "id": "5d17c376-a3f3-4da5-b128-154ab4eef73c",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MQi4aBDuvtk79Jvj",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f46cdd10-963b-4c18-99f2-f047c692f01c",
+              "leftValue": "={{ $json.isReplyCandidate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        192,
+        -464
+      ],
+      "id": "04944c7c-f8ca-43a6-941f-73a986440cc3",
+      "name": "Is Genuine Incoming Reply?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Gmail_Thread_ID",
+              "lookupValue": "={{ $('Extract Reply Details').item.json.threadId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        -464
+      ],
+      "id": "fd5abce3-f5c8-4726-be70-adff92ce9f56",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst mail = $json;\n\nconst from = String(mail.From || mail.from || '');\nconst to = String(mail.To || mail.to || '');\nconst subject = String(mail.Subject || mail.subject || '');\nconst snippet = String(mail.snippet || '');\nconst body = JSON.stringify(mail).toLowerCase();\n\nconst emailMatch = from.match(\n  /[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/i\n);\n\nconst senderEmail = emailMatch\n  ? emailMatch[0].toLowerCase()\n  : '';\n\nconst threadId = mail.threadId || mail.thread_id || '';\n\nconst senderIsSystem =\n  /mailer-daemon|postmaster|no-reply|noreply/i.test(from);\n\nconst isBounce =\n  /address not found|user unknown|delivery status notification|undelivered mail|delivery failure|550 5\\.1\\.1|550 5\\.1\\.0|multipart\\/report/i.test(body);\n\nconst isAutoMail =\n  /automatic reply|auto-reply|out of office|vacation response/i.test(\n    subject + ' ' + snippet\n  );\n\nconst isReplyCandidate =\n  !!senderEmail &&\n  !!threadId &&\n  !senderIsSystem &&\n  !isBounce &&\n  !isAutoMail;\n\nreturn {\n  json: {\n    isReplyCandidate,\n    senderEmail,\n    threadId,\n    replyDate: $now.toFormat('dd-MM-yyyy'),\n    subject,\n    snippet\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -464
+      ],
+      "id": "595485cb-55d2-43e0-a4cb-5c8b13ca704d",
+      "name": "Extract Reply Details"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Gmail_Thread_ID": "={{ $json.Gmail_Thread_ID }}",
+            "Outreach_Status": "REPLIED",
+            "Reply_Date": "={{ $('Extract Reply Details').item.json.replyDate }}"
+          },
+          "matchingColumns": [
+            "Gmail_Thread_ID"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Greeting_Name",
+              "displayName": "Greeting_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Outreach_Status",
+              "displayName": "Outreach_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow_Status",
+              "displayName": "Workflow_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Round",
+              "displayName": "Round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last_Sent_Date",
+              "displayName": "Last_Sent_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Gmail_Thread_ID",
+              "displayName": "Gmail_Thread_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Gmail_Message_ID",
+              "displayName": "Gmail_Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reply_Date",
+              "displayName": "Reply_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failure_Reason",
+              "displayName": "Failure_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Failure_Date",
+              "displayName": "Failure_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        -560
+      ],
+      "id": "e69fa3e8-4bd1-41c2-acca-4a1ca3f2de10",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "94ca86ac-2791-49d6-b9af-181e0afe6522",
+              "leftValue": "={{ $json.Gmail_Thread_ID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        -464
+      ],
+      "id": "d0819a99-23d2-4d47-bcbd-3f8460e831ac",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "87725d97-d4df-4971-aa35-ca3759b8f62c",
+              "leftValue": "={{ !!$json.Email && ['INITIAL_SENT', 'FOLLOW_UP_SENT'].includes($json.Outreach_Status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1088,
+        -368
+      ],
+      "id": "c76e091e-7d09-4fd0-808f-e365fc4c790a",
+      "name": "Node name: Contact Found & Sent?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Outreach_Status": "REPLIED",
+            "Reply_Date": "={{ $('Extract Reply Details').item.json.replyDate }}",
+            "Email": "={{ $json.Email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Greeting_Name",
+              "displayName": "Greeting_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Outreach_Status",
+              "displayName": "Outreach_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow_Status",
+              "displayName": "Workflow_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Round",
+              "displayName": "Round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last_Sent_Date",
+              "displayName": "Last_Sent_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Gmail_Thread_ID",
+              "displayName": "Gmail_Thread_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Gmail_Message_ID",
+              "displayName": "Gmail_Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reply_Date",
+              "displayName": "Reply_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failure_Reason",
+              "displayName": "Failure_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Failure_Date",
+              "displayName": "Failure_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        -368
+      ],
+      "id": "03c46ccb-32dc-4501-a5c7-b8684519efee",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ $('Extract Reply Details').item.json.senderEmail }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        864,
+        -368
+      ],
+      "id": "66da7d49-4088-4acf-a267-c5837c11e87a",
+      "name": "Find Contact by Sender Email",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Reply Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Genuine Incoming Reply?": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Reply Details": {
+      "main": [
+        [
+          {
+            "node": "Is Genuine Incoming Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Find Contact by Sender Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Node name: Contact Found & Sent?": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Contact by Sender Email": {
+      "main": [
+        [
+          {
+            "node": "Node name: Contact Found & Sent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b948de76-4680-469a-8920-c36c269fff99",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "402637ea32d9451d4ccbf2c67dd41798b1dba3f22f8dbff184a650f5d34f2e99"
+  },
+  "id": "a6f2wphvg93QhxVA",
+  "tags": []
+}

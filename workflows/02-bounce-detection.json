@@ -1,0 +1,393 @@
+{
+  "name": "Cold Email ( Failed detection)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        -144
+      ],
+      "id": "2cc56cee-c15d-445a-b7df-38f8657e46db",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MQi4aBDuvtk79Jvj",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.failedEmail }}",
+            "Outreach_Status": "FAILED",
+            "Failure_Reason": "={{ $json.failureReason }}",
+            "Failure_Date": "={{ $json.failureDate }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Greeting_Name",
+              "displayName": "Greeting_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Outreach_Status",
+              "displayName": "Outreach_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow_Status",
+              "displayName": "Workflow_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Round",
+              "displayName": "Round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last_Sent_Date",
+              "displayName": "Last_Sent_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Gmail_Thread_ID",
+              "displayName": "Gmail_Thread_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Gmail_Message_ID",
+              "displayName": "Gmail_Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reply_Date",
+              "displayName": "Reply_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Failure_Reason",
+              "displayName": "Failure_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failure_Date",
+              "displayName": "Failure_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        80
+      ],
+      "id": "2b87fac2-e368-498c-8bab-7be991442a3b",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst raw = JSON.stringify($json);\nconst text = raw.toLowerCase();\n\n// Temporary failures: never mark these as FAILED\nconst temporaryPatterns = [\n  '421',\n  '450',\n  '451',\n  'mailbox full',\n  'temporarily unavailable',\n  'temporary failure',\n  'try again later',\n  'delivery delayed',\n  'message deferred'\n];\n\n// Sender-account restriction: do not classify as invalid recipient\nconst senderBlocked =\n  text.includes('message blocked for this account');\n\n// Permanent recipient failures\nconst permanentPatterns = [\n  'address not found',\n  'user unknown',\n  'no such user',\n  'invalid recipient',\n  'mailbox does not exist',\n  'domain does not exist',\n  'recipient rejected',\n  '550 5.1.1',\n  '550 5.1.0'\n];\n\nconst isTemporary = temporaryPatterns.some(p => text.includes(p));\n\nconst isPermanent =\n  !isTemporary &&\n  !senderBlocked &&\n  permanentPatterns.some(p => text.includes(p));\n\n// Extract recipient from common bounce formats\nconst patterns = [\n  /your message to\\s*<?([a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})>?/i,\n  /message to\\s*<?([a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})>?/i,\n  /delivery to\\s*<?([a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})>?/i,\n  /final-recipient:\\s*rfc822;\\s*<?([a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})>?/i,\n  /original-recipient:\\s*rfc822;\\s*<?([a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})>?/i,\n  /x-failed-recipients:\\s*<?([a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,})>?/i\n];\n\nlet failedEmail = '';\n\nfor (const pattern of patterns) {\n  const match = raw.match(pattern);\n  if (match) {\n    failedEmail = match[1].toLowerCase();\n    break;\n  }\n}\n\nreturn {\n  json: {\n    isPermanent,\n    isTemporary,\n    isSenderBlocked: senderBlocked,\n    failedEmail,\n    failureReason: senderBlocked\n      ? 'SENDER_BLOCKED'\n      : isPermanent\n        ? 'PERMANENT_DELIVERY_FAILURE'\n        : isTemporary\n          ? 'TEMPORARY_FAILURE'\n          : 'UNCLASSIFIED',\n    failureDate: $now.toFormat('dd-MM-yyyy')\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        -144
+      ],
+      "id": "6cd8f052-8661-4174-8731-e754d6c1c4fd",
+      "name": "Detect & Extract Failure"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "5da966b5-8d36-408b-a415-51eb4dda5ed5",
+              "leftValue": "={{ $json.isPermanent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        272,
+        -144
+      ],
+      "id": "5f476239-f3fe-423f-9b55-2e39ca138d6b",
+      "name": "Is Permanent Failure"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3d6df1f6-83ff-4f82-ba15-4e5e4302ccf8",
+              "leftValue": "={{ $json.failedEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        -144
+      ],
+      "id": "bd7993d7-e77f-4d36-b0a5-7378a73c1fe7",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Detect & Extract Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect & Extract Failure": {
+      "main": [
+        [
+          {
+            "node": "Is Permanent Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Permanent Failure": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "87bfe40c-9df9-478b-be53-590e17547ff4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "402637ea32d9451d4ccbf2c67dd41798b1dba3f22f8dbff184a650f5d34f2e99"
+  },
+  "id": "TFPWAY0UDy3zLggy",
+  "tags": []
+}

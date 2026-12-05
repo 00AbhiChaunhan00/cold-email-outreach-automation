@@ -1,0 +1,700 @@
+{
+  "name": "Cold Email Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        -352
+      ],
+      "id": "64939ac5-2c05-4803-a621-e27b89f48e51",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1120,
+        -352
+      ],
+      "id": "9909e01e-61e4-4cd9-aff9-a00e415d6f9b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "51f0acb3-39c7-4014-b674-876fc60a2380",
+              "name": "Current_Round",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "7c50a1bf-74f1-4534-8a8f-42856dd5dab3",
+              "name": "ID",
+              "value": "=\t{{ $json.ID }}",
+              "type": "string"
+            },
+            {
+              "id": "96fa5fbe-2b20-4347-90bd-8c74eebaf438",
+              "name": "Name",
+              "value": "={{ $json.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "9ce6665b-b5f9-4e4c-86a0-43f0acc6c011",
+              "name": "Greeting_Name",
+              "value": "={{ $json.Greeting_Name }}",
+              "type": "string"
+            },
+            {
+              "id": "6bf1a58d-de46-4178-93b5-46cbe8e6086e",
+              "name": "Company",
+              "value": "={{ $json.Company }}",
+              "type": "string"
+            },
+            {
+              "id": "1231b649-7e58-42d5-b495-dbfc62f4a953",
+              "name": "Title",
+              "value": "={{ $json.Title }}",
+              "type": "string"
+            },
+            {
+              "id": "020839f6-3e0d-4a6d-961e-56bd598d86d3",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "af043831-c50c-4f87-b259-28ff35139d50",
+              "name": "Outreach_Status",
+              "value": "={{ $json.Outreach_Status }}",
+              "type": "string"
+            },
+            {
+              "id": "22477343-e49e-4dd3-a01f-48899284f537",
+              "name": "Round",
+              "value": "={{ $json.Round }}",
+              "type": "number"
+            },
+            {
+              "id": "d2eec230-525a-4cec-8689-4bdde964949f",
+              "name": "Workflow_Status",
+              "value": "={{ $json.Workflow_Status }}",
+              "type": "string"
+            },
+            {
+              "id": "b35744db-e316-4636-be5d-2a773cdee150",
+              "name": "Gmail_Thread_ID",
+              "value": "={{ $json.Gmail_Thread_ID }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        -352
+      ],
+      "id": "0176d410-ef02-435f-ad95-31e986e5f452",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "289225cb-a7e5-490a-88d1-aba1ddef7a1b",
+              "leftValue": "={{ $json.Workflow_Status }}",
+              "rightValue": "=UNSENT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "b82abccd-5dc5-4d05-8d85-50cbb2620020",
+              "leftValue": "={{ $json.Outreach_Status }}",
+              "rightValue": "PENDING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -672,
+        -352
+      ],
+      "id": "c4fc4fda-8d51-4122-9fbd-350614bf79d4",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "maxItems": 3
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        -352
+      ],
+      "id": "6bef8ee8-8e88-4bef-a06d-1a8f632bfd21",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -224,
+        -352
+      ],
+      "id": "ca2f1928-6114-43b0-a96c-08cee9154deb",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4",
+          "mode": "list",
+          "cachedResultName": "Cold_Email_Master_Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 395833590,
+          "mode": "list",
+          "cachedResultName": "Contacts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ep8Uc6tnNUk8dtbdZvS2Q19jsVL1ENqEsRq4NW5dF4/edit#gid=395833590"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $('Loop Over Items').item.json.ID }}",
+            "Outreach_Status": "INITIAL_SENT",
+            "Workflow_Status": "SENT",
+            "Round": "={{ $('Loop Over Items').item.json.Round }}",
+            "Last_Sent_Date": "={{ $now.toFormat('dd-MM-yyyy') }}",
+            "Gmail_Thread_ID": "={{ $json.threadId }}",
+            "Gmail_Message_ID": "={{ $json.id }}",
+            "Email": "={{ $('Loop Over Items').item.json.Email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Greeting_Name",
+              "displayName": "Greeting_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Outreach_Status",
+              "displayName": "Outreach_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow_Status",
+              "displayName": "Workflow_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Round",
+              "displayName": "Round",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last_Sent_Date",
+              "displayName": "Last_Sent_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gmail_Thread_ID",
+              "displayName": "Gmail_Thread_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Gmail_Message_ID",
+              "displayName": "Gmail_Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reply_Date",
+              "displayName": "Reply_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Failure_Reason",
+              "displayName": "Failure_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Failure_Date",
+              "displayName": "Failure_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -448
+      ],
+      "id": "ebb9137a-8568-4511-b71f-94e43f385c45",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "BOKzlLDNld7RONrK",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 4
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -384
+      ],
+      "id": "6886e37a-60e4-4635-9b80-af716be23e08",
+      "name": "Wait",
+      "webhookId": "574f52fc-1c50-431c-bf75-f0041dd54b28"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        -448
+      ],
+      "id": "60e684a0-0634-4810-a779-9774b44a9731",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "18H4e0qoeVHsoh6fbEU5vNy4K2NSKEbED",
+          "mode": "list",
+          "cachedResultName": "Cover Letter*.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/18H4e0qoeVHsoh6fbEU5vNy4K2NSKEbED/view?usp=drivesdk"
+        },
+        "options": {
+          "binaryPropertyName": "coverFile",
+          "fileName": "Cover Letter"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        0,
+        -544
+      ],
+      "id": "23812a85-b6bc-459b-b9d9-4f675f2262b7",
+      "name": "Cover_Letter",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "U8PqgHX1ieyIbf43",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1MhqZnfHCsWD3wzTwXFncJ4794Us0sxJu",
+          "mode": "list",
+          "cachedResultName": "Abhishek_Singh_Chauhan_Resume*.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/1MhqZnfHCsWD3wzTwXFncJ4794Us0sxJu/view?usp=drivesdk"
+        },
+        "options": {
+          "binaryPropertyName": "resumeFile",
+          "fileName": "Abhishek Singh Chauhan Resume"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        0,
+        -352
+      ],
+      "id": "37c54915-655b-4ad9-a87c-59ffe3835d95",
+      "name": "Resume",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "U8PqgHX1ieyIbf43",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Data Analyst / Power BI Developer / MIS Executive Hiring  \n",
+        "message": "= <p>Hi {{ $('Loop Over Items').item.json.Greeting_Name }},</p>  <p>I hope you're doing well.</p>  <p>I wanted to enquire whether {{ $('Loop Over Items').item.json.Company }} currently has any openings or upcoming hiring plans for entry-level roles related to Data Analytics, Business Intelligence, Power BI, or MIS/Reporting.</p>  <p>I'm a 2027 B.Tech CSE graduate with practical experience in Data Analytics, MIS Reporting and business intelligence projects. My technical skills include SQL, Power BI, Advanced Excel and Python.</p>  <p>I've worked on projects involving business performance analytics, customer analytics, data modeling, dashboard development and KPI reporting.</p>  <p>If there are any suitable current or upcoming opportunities, I'd be grateful if you could consider my profile.</p>  <p>I've attached my resume for your reference.</p>  <p><strong>Portfolio:</strong> <a href=\"https://abhishek-da-portfolio.pages.dev/\">View Portfolio</a><br> <strong>LinkedIn:</strong> <a href=\"https://www.linkedin.com/in/00abhichauhan00/\">LinkedIn Profile</a><br> <strong>GitHub:</strong> <a href=\"https://github.com/00AbhiChaunhan00\">GitHub Profile</a></p>  <p>Thank you for your time and consideration. I look forward to hearing from you.</p>  <br>  <!-- HUBSPOT EMAIL SIGNATURE --> <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-family:Arial,sans-serif;font-size:medium;\"> <tbody> <tr> <td style=\"vertical-align:top;\"> <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-family:Arial,sans-serif;\"> <tbody> <tr> <td style=\"text-align:center;\"> <img width=\"130\" src=\"https://imgtree.co/direct/08n6yimK.jpg\" style=\"max-width:128px;display:block;\"> </td> </tr> <tr><td height=\"24\"></td></tr> <tr> <td style=\"text-align:center;\"> <a href=\"https://www.linkedin.com/in/00abhichauhan00/\"> <img alt=\"LinkedIn\" width=\"24\" src=\"https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/linkedin-icon-dark-2x.png\"> </a> &nbsp; <a href=\"https://wa.me/917217645866\"> <img alt=\"WhatsApp\" width=\"24\" src=\"https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/whatsapp-icon-dark-2x.png\"> </a> </td> </tr> </tbody> </table> </td>  <td width=\"35\"></td>  <td style=\"vertical-align:middle;\"> <h2 style=\"margin:0;font-size:18px;color:#000;font-weight:600;line-height:28px;\">Abhishek Singh Chauhan</h2>  <p style=\"margin:0;color:#000;font-size:14px;line-height:22px;\">Data Analyst-MIS Analyst</p>  <div style=\"font-size:14px;line-height:22px;color:#000;\">Data &amp; Analytics \n NA</div>  <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;\"> <tbody> <tr><td height=\"24\"></td></tr> <tr><td style=\"height:1px;border-bottom:1px solid #f86295;\"></td></tr> <tr><td height=\"18\"></td></tr> </tbody> </table>  <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"font-family:Arial,sans-serif;line-height:1;\"> <tbody> <tr style=\"height:28px;\"> <td width=\"26\"> <img width=\"18\" alt=\"Phone\" src=\"https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/phone-icon-dark-2x.png\"> </td> <td> <a href=\"tel:+917217645866\" style=\"text-decoration:none;color:#000;font-size:14px;\">+91 7217645866</a> </td> </tr>  <tr style=\"height:28px;\"> <td width=\"26\"> <img width=\"18\" alt=\"Email\" src=\"https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/email-icon-dark-2x.png\"> </td> <td> <a href=\"mailto:00abhichauhann00@gmail.com\" style=\"text-decoration:none;color:#000;font-size:14px;\">00abhichauhann00@gmail.com</a> </td> </tr>  <tr style=\"height:28px;\"> <td width=\"26\"> <img width=\"18\" alt=\"Website\" src=\"https://cdn2.hubspot.net/hubfs/53/tools/email-signature-generator/icons/link-icon-dark-2x.png\"> </td> <td> <a href=\"https://abhishek-da-portfolio.pages.dev/\" style=\"text-decoration:none;color:#000;font-size:14px;\">Portfolio Website</a> </td> </tr> </tbody> </table> </td> </tr> </tbody> </table> <!-- END SIGNATURE -->",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "resumeFile"
+              },
+              {
+                "property": "coverFile"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -448
+      ],
+      "id": "94cf6daa-0e0f-40ef-a62e-4fcbc84fec36",
+      "name": "Send a message",
+      "webhookId": "97706938-b139-41b1-b1ee-0f362044d3f5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MQi4aBDuvtk79Jvj",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Cover_Letter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Resume",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cover_Letter": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0139e056-1586-4079-bcde-52e4a44efd4e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "402637ea32d9451d4ccbf2c67dd41798b1dba3f22f8dbff184a650f5d34f2e99"
+  },
+  "id": "jB6Ghz5crioCcPck",
+  "tags": []
+}
